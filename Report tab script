@@ -1,0 +1,182 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+
+-- 重複防止（古いGUIを削除）
+if CoreGui:FindFirstChild("SketchReportGUI") then
+    CoreGui.SketchReportGUI:Destroy()
+end
+
+-- ==========================================
+-- 🛠️ 1. 画面UI（イラストのレイアウト再現）
+-- ==========================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SketchReportGUI"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- メインウインドウ
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 340, 0, 440)
+MainFrame.Position = UDim2.new(0.5, -170, 0.5, -220)
+MainFrame.BackgroundColor3 = Color3.fromRGB(250, 250, 250) -- イラスト通り白ベース
+MainFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.BorderSizePixel = 2
+MainFrame.Active = true
+MainFrame.Draggable = true -- 指で動かせる
+MainFrame.Parent = ScreenGui
+
+-- 「ほうこくする人は？」タイトル
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Position = UDim2.new(0, 15, 0, 10)
+Title.Text = "ほうこくする人は？"
+Title.TextColor3 = Color3.fromRGB(0, 0, 0)
+Title.TextSize = 22
+Title.Font = Enum.Font.SourceSansBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.BackgroundTransparency = 1
+Title.Parent = MainFrame
+
+-- 【左上の入力枠】数字と名前が連動して出る枠
+local InputBox = Instance.new("TextBox")
+InputBox.Size = UDim2.new(0, 180, 0, 45)
+InputBox.Position = UDim2.new(0, 15, 0, 55)
+InputBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+InputBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+InputBox.BorderSizePixel = 2
+InputBox.Text = ""
+InputBox.PlaceholderText = "半角数字を入力"
+InputBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+InputBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+InputBox.TextSize = 18
+InputBox.Font = Enum.Font.SourceSansBold
+InputBox.Parent = MainFrame
+
+-- 【右上のボタン】ほうこくボタン
+local ReportButton = Instance.new("TextButton")
+ReportButton.Size = UDim2.new(0, 110, 0, 45)
+ReportButton.Position = UDim2.new(0, 210, 0, 55)
+ReportButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+ReportButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+ReportButton.BorderSizePixel = 2
+ReportButton.Text = "ほうこく"
+ReportButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+ReportButton.TextSize = 20
+ReportButton.Font = Enum.Font.SourceSansBold
+ReportButton.Parent = MainFrame
+
+-- 【下半分】テーブル（表）の背景枠
+local TableFrame = Instance.new("Frame")
+TableFrame.Size = UDim2.new(0, 310, 0, 300)
+TableFrame.Position = UDim2.new(0, 15, 0, 120)
+TableFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TableFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+TableFrame.BorderSizePixel = 2
+TableFrame.Parent = MainFrame
+
+-- スクロールできるようにする（人数が多くても溢れないため）
+local ScrollList = Instance.new("ScrollingFrame")
+ScrollList.Size = UDim2.new(1, 0, 1, 0)
+ScrollList.BackgroundTransparency = 1
+ScrollList.BorderSizePixel = 0
+ScrollList.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScrollList.ScrollBarThickness = 5
+ScrollList.Parent = TableFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ScrollList
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- ==========================================
+-- ⚙️ 2. 動くシステム（ロジック）
+-- ==========================================
+local selectedPlayer = nil
+local originalText = ""
+
+-- 下の表（リスト）を更新する関数
+local function refreshTable()
+    for _, child in ipairs(ScrollList:GetChildren()) do
+        if child:IsA("Frame") then child:Destroy() end
+    end
+    
+    local allPlayers = Players:GetPlayers()
+    ScrollList.CanvasSize = UDim2.new(0, 0, 0, #allPlayers * 40)
+    
+    for index, player in ipairs(allPlayers) do
+        -- 1行ずつの枠
+        local Row = Instance.new("Frame")
+        Row.Size = UDim2.new(1, 0, 0, 40)
+        Row.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        Row.BorderColor3 = Color3.fromRGB(0, 0, 0)
+        Row.BorderSizePixel = 1
+        Row.Parent = ScrollList
+        
+        -- 左側の「番号」
+        local NumLabel = Instance.new("TextLabel")
+        NumLabel.Size = UDim2.new(0, 50, 1, 0)
+        NumLabel.Text = tostring(index)
+        NumLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+        NumLabel.TextSize = 18
+        NumLabel.Font = Enum.Font.SourceSansBold
+        NumLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
+        NumLabel.Parent = Row
+        
+        -- 右側の「名前」
+        local NameLabel = Instance.new("TextLabel")
+        NameLabel.Size = UDim2.new(1, -50, 1, 0)
+        NameLabel.Position = UDim2.new(0, 50, 0, 0)
+        NameLabel.Text = " " .. player.Name
+        NameLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+        NameLabel.TextSize = 18
+        NameLabel.Font = Enum.Font.SourceSans
+        NameLabel.TextXAlignment = Enum.TextXAlignment.Left
+        NameLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
+        NameLabel.Parent = Row
+    end
+end
+
+refreshTable()
+Players.PlayerAdded:Connect(refreshTable)
+Players.PlayerRemoving:Connect(refreshTable)
+
+-- 入力枠に数字を入れたときの連動処理
+InputBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local text = InputBox.Text
+    -- すでに「番号 名前」の形になっている時は処理をスキップして文字消去に対応
+    if string.find(text, " ") then return end
+    
+    local num = tonumber(text)
+    local allPlayers = Players:GetPlayers()
+    
+    if num and allPlayers[num] then
+        selectedPlayer = allPlayers[num]
+        originalText = text
+        -- イラストの通り「1 Aさん」の形にして枠内に表示させる
+        InputBox.Text = tostring(num) .. " " .. selectedPlayer.Name
+    else
+        selectedPlayer = nil
+    end
+end)
+
+-- 枠がクリックされたら一度文字をクリアして入力しやすくする
+InputBox.Focused:Connect(function()
+    InputBox.Text = ""
+    selectedPlayer = nil
+end)
+
+-- 「ほうこく」ボタンを押したとき
+ReportButton.MouseButton1Click:Connect(function()
+    if selectedPlayer then
+        if selectedPlayer == Players.LocalPlayer then
+            InputBox.Text = "自分は報告できません"
+            return
+        end
+        
+        -- Roblox公式の通報
+        game:GetService("Players"):ReportAbuse(selectedPlayer, "Cheating/Exploiting", "Exploit user.")
+        InputBox.Text = "ほうこく完了！"
+        selectedPlayer = nil
+    else
+        InputBox.Text = "番号がバツです"
+    end
+end)
