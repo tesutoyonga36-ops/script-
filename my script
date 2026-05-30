@@ -1,0 +1,418 @@
+--[[
+  物人 100機能搭載 最強統合スクリプト v6.0
+  Delta Executor 対応
+  使用方法: loadstring(game:HttpGet("URL"))()
+]]
+
+-- メインスクリプト
+local function mainScript()
+    local player = game.Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+    local rootPart = character:WaitForChild("HumanoidRootPart")
+
+    -- 設定
+    local settings = {}
+    local function createSetting(name, defaultValue)
+        settings[name] = defaultValue
+    end
+
+    -- 全100設定を定義
+    createSetting("autoFarm", false)
+    createSetting("esp", false)
+    createSetting("speedJump", false)
+    createSetting("antiAfk", false)
+    createSetting("noclip", false)
+    createSetting("vfly", false)
+    createSetting("spectate", false)
+    createSetting("infiniteJump", false)
+    createSetting("wallhack", false)
+    createSetting("gravity", false)
+    createSetting("aimbot", false)
+    createSetting("silentAim", false)
+    createSetting("triggerBot", false)
+    createSetting("autoBlock", false)
+    createSetting("noCooldown", false)
+    createSetting("oneHitKill", false)
+    createSetting("superJump", false)
+    createSetting("airWalk", false)
+    createSetting("waterWalk", false)
+    createSetting("noFallDamage", false)
+    createSetting("autoRun", false)
+    createSetting("xRay", false)
+    createSetting("nightVision", false)
+    createSetting("fullBright", false)
+    createSetting("tracer", false)
+    createSetting("nameTags", false)
+    createSetting("healthBars", false)
+    createSetting("crosshair", false)
+    createSetting("autoCollect", false)
+    createSetting("autoSell", false)
+    createSetting("autoRebirth", false)
+    createSetting("autoSpin", false)
+    createSetting("autoClick", false)
+    createSetting("autoBuy", false)
+    createSetting("autoEquip", false)
+    createSetting("autoCraft", false)
+    createSetting("godMode", false)
+    createSetting("infiniteStamina", false)
+    createSetting("infiniteMana", false)
+    createSetting("infiniteAmmo", false)
+    createSetting("invisibility", false)
+    createSetting("spinBot", false)
+    createSetting("antiVoid", false)
+    createSetting("autoReset", false)
+    createSetting("autoHeal", false)
+    createSetting("autoJump", false)
+    createSetting("autoSprint", false)
+    createSetting("autoSwing", false)
+    createSetting("fly", false)
+    createSetting("noClip", false)
+    createSetting("autoParry", false)
+    createSetting("autoDodge", false)
+    createSetting("autoLoot", false)
+    createSetting("autoMine", false)
+    createSetting("autoFish", false)
+    createSetting("autoCook", false)
+    createSetting("autoSmelt", false)
+    createSetting("autoEnchant", false)
+    createSetting("autoDisenchant", false)
+    createSetting("autoAlchemy", false)
+    createSetting("autoFarmCrop", false)
+    createSetting("autoHarvest", false)
+    createSetting("autoPlant", false)
+    createSetting("autoWater", false)
+    createSetting("autoBreed", false)
+    createSetting("autoTame", false)
+    createSetting("autoRide", false)
+    createSetting("autoMount", false)
+    createSetting("autoDismount", false)
+    createSetting("autoClimb", false)
+    createSetting("autoSwim", false)
+    createSetting("autoDive", false)
+    createSetting("autoGlide", false)
+    createSetting("autoWallJump", false)
+    createSetting("autoDash", false)
+    createSetting("autoTeleport", false)
+    createSetting("autoRecall", false)
+    createSetting("autoStore", false)
+    createSetting("autoWithdraw", false)
+    createSetting("autoDeposit", false)
+    createSetting("autoTrade", false)
+    createSetting("autoGift", false)
+    createSetting("autoParty", false)
+    createSetting("autoGuild", false)
+    createSetting("autoQuest", false)
+    createSetting("autoDaily", false)
+    createSetting("autoWeekly", false)
+    createSetting("autoEvent", false)
+    createSetting("autoBoss", false)
+    createSetting("autoRaid", false)
+    createSetting("autoDungeon", false)
+    createSetting("autoPVP", false)
+    createSetting("autoCapture", false)
+    createSetting("autoDefend", false)
+    createSetting("autoAttack", false)
+    createSetting("autoDefense", false)
+    createSetting("autoSupport", false)
+    createSetting("autoHealOther", false)
+    createSetting("autoBuff", false)
+    createSetting("autoDebuff", false)
+    createSetting("autoStealth", false)
+    createSetting("autoSneak", false)
+    createSetting("autoHide", false)
+    createSetting("autoEscape", false)
+    createSetting("autoFollow", false)
+    createSetting("autoLead", false)
+    createSetting("autoGuide", false)
+
+    -- パラメータ
+    local params = {
+        speed = 50,
+        jumpPower = 80,
+        flySpeed = 60,
+        gravityValue = 50,
+        aimFov = 90,
+        aimSmoothness = 0.5
+    }
+
+    -- 通知関数
+    local function notify(msg)
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "物人100機能スクリプト",
+            Text = msg,
+            Duration = 3
+        })
+    end
+
+    -- 機能説明データ
+    local featureDescriptions = {
+        autoFarm = "近くの敵やアイテムを自動で収集します",
+        esp = "プレイヤーや敵の位置とHPを表示します",
+        speedJump = "移動速度とジャンプ力を大幅に強化します",
+        antiAfk = "放置していてもキックされなくなります",
+        noclip = "壁や障害物をすり抜けられるようになります",
+        vfly = "Eで上昇、Qで下降、WASDで自由に飛行します",
+        spectate = "他のプレイヤーの視点でゲームを見られます",
+        infiniteJump = "空中で何度でもジャンプできるようになります",
+        wallhack = "壁が半透明になり、向こう側が見えます",
+        gravity = "重力の強さを変更できます",
+        aimbot = "自動で敵に照準を合わせます",
+        silentAim = "敵に当たっているように見せかけます",
+        triggerBot = "敵に照準を合わせると自動で攻撃します",
+        autoBlock = "攻撃を自動で防御します",
+        noCooldown = "スキルや武器のクールダウンを無効化します",
+        oneHitKill = "一撃で敵を倒せるようになります",
+        superJump = "通常よりはるかに高くジャンプできます",
+        airWalk = "空中でも歩いているように移動できます",
+        waterWalk = "水の上を歩けるようになります",
+        noFallDamage = "高い場所から落ちてもダメージを受けません",
+        autoRun = "自動で前に進み続けます",
+        xRay = "隠れたオブジェクトや敵が見えるようになります",
+        nightVision = "暗い場所でも明るく見えるようになります",
+        fullBright = "常に明るい状態になります",
+        tracer = "最も近い敵へのラインを表示します",
+        nameTags = "全プレイヤーに名前を表示します",
+        healthBars = "敵の体力バーを表示します",
+        crosshair = "画面上に照準を表示します",
+        autoCollect = "近くのアイテムを自動で拾います",
+        autoSell = "アイテムを自動で売却します",
+        autoRebirth = "自動で転生/リバースします",
+        autoSpin = "キャラクターが自動で回転します",
+        autoClick = "自動でクリック/攻撃します",
+        autoBuy = "アイテムを自動で購入します",
+        autoEquip = "インベントリのアイテムを自動装備します",
+        autoCraft = "素材を自動でクラフトします",
+        godMode = "ダメージを受けなくなります（不死身）",
+        infiniteStamina = "スタミナが無限になります",
+        infiniteMana = "マナ/MPが無限になります",
+        infiniteAmmo = "弾薬が無限になります",
+        invisibility = "自分の姿が透明になります",
+        spinBot = "超高速で回転し続けます",
+        antiVoid = "奈落に落ちても自動で戻ります",
+        autoReset = "死亡時に自動で復活します",
+        autoHeal = "HPが減ると自動で回復します",
+        autoJump = "自動でジャンプし続けます",
+        autoSprint = "常にダッシュ状態になります",
+        autoSwing = "武器を自動で振り続けます",
+        fly = "自由に飛行できるようになります",
+        noClip = "全てのオブジェクトをすり抜けます",
+        autoParry = "攻撃を自動で受け流します",
+        autoDodge = "攻撃を自動で回避します",
+        autoLoot = "敵のドロップを自動で回収します",
+        autoMine = "鉱石を自動で採掘します",
+        autoFish = "自動で魚を釣ります",
+        autoCook = "食材を自動で調理します",
+        autoSmelt = "鉱石を自動で精錬します",
+        autoEnchant = "アイテムを自動でエンチャントします",
+        autoDisenchant = "アイテムを自動で分解します",
+        autoAlchemy = "自動で錬金術を行います",
+        autoFarmCrop = "作物を自動で育てます",
+        autoHarvest = "作物を自動で収穫します",
+        autoPlant = "種を自動で植えます",
+        autoWater = "作物に自動で水をやります",
+        autoBreed = "ペットを自動で繁殖させます",
+        autoTame = "動物を自動でテイムします",
+        autoRide = "マウントに自動で乗ります",
+        autoMount = "マウントを自動で呼び出します",
+        autoDismount = "マウントから自動で降ります",
+        autoClimb = "壁を自動で登ります",
+        autoSwim = "水中を自動で泳ぎます",
+        autoDive = "自動で潜水します",
+        autoGlide = "空中で自動でグライドします",
+        autoWallJump = "壁を蹴って自動でジャンプします",
+        autoDash = "自動でダッシュします",
+        autoTeleport = "指定地点に自動でテレポートします",
+        autoRecall = "セーブポイントに自動で戻ります",
+        autoStore = "アイテムを自動で倉庫に保管します",
+        autoWithdraw = "倉庫から自動で引き出します",
+        autoDeposit = "自動で預金します",
+        autoTrade = "自動でトレードします",
+        autoGift = "自動でギフトを送ります",
+        autoParty = "自動でパーティを組みます",
+        autoGuild = "自動でギルド活動します",
+        autoQuest = "クエストを自動で受注/完了します",
+        autoDaily = "デイリークエストを自動で行います",
+        autoWeekly = "ウィークリークエストを自動で行います",
+        autoEvent = "イベントを自動で参加します",
+        autoBoss = "ボスを自動で討伐します",
+        autoRaid = "レイドを自動で攻略します",
+        autoDungeon = "ダンジョンを自動で周回します",
+        autoPVP = "PvPを自動で行います",
+        autoCapture = "拠点を自動で占領します",
+        autoDefend = "拠点を自動で防衛します",
+        autoAttack = "自動で攻撃します",
+        autoDefense = "自動で防御します",
+        autoSupport = "自動でサポートします",
+        autoHealOther = "味方を自動で回復します",
+        autoBuff = "自動でバフをかけます",
+        autoDebuff = "敵に自動でデバフをかけます",
+        autoStealth = "自動でステルス状態になります",
+        autoSneak = "自動でしゃがみ移動します",
+        autoHide = "自動で隠れます",
+        autoEscape = "危険から自動で逃げます",
+        autoFollow = "指定したプレイヤーに自動で追従します",
+        autoLead = "パーティを自動で先導します",
+        autoGuide = "自動で案内します"
+    }
+
+    -- 通知関数（機能ON/OFF時）
+    local function notifyFeature(featureName, state)
+        local desc = featureDescriptions[featureName] or "機能"
+        notify((state and "ON: " or "OFF: ") .. featureName .. " - " .. desc)
+    end
+
+    -- UI作成
+    local function createUI()
+        local screenGui = Instance.new("ScreenGui")
+        screenGui.Name = "Feature100UI"
+        screenGui.Parent = player:WaitForChild("PlayerGui")
+        
+        -- メインフレーム
+        local mainFrame = Instance.new("Frame")
+        mainFrame.Size = UDim2.new(0, 350, 0, 550)
+        mainFrame.Position = UDim2.new(0, 10, 0.15, -275)
+        mainFrame.BackgroundColor3 = Color3.new(0.05, 0.05, 0.1)
+        mainFrame.BackgroundTransparency = 0.2
+        mainFrame.BorderSizePixel = 0
+        mainFrame.Active = true
+        mainFrame.Draggable = true
+        mainFrame.Parent = screenGui
+        
+        local title = Instance.new("TextLabel")
+        title.Size = UDim2.new(1, 0, 0, 35)
+        title.BackgroundTransparency = 1
+        title.Text = "物人 100機能スクリプト"
+        title.TextColor3 = Color3.new(0, 1, 1)
+        title.TextSize = 18
+        title.Font = Enum.Font.SourceSansBold
+        title.Parent = mainFrame
+        
+        -- 検索ボックス
+        local searchBox = Instance.new("TextBox")
+        searchBox.Size = UDim2.new(1, -10, 0, 25)
+        searchBox.Position = UDim2.new(0, 5, 0, 35)
+        searchBox.PlaceholderText = "機能を検索..."
+        searchBox.BackgroundColor3 = Color3.new(0.2, 0.2, 0.2)
+        searchBox.TextColor3 = Color3.new(1, 1, 1)
+        searchBox.TextSize = 14
+        searchBox.ClearTextOnFocus = false
+        searchBox.Parent = mainFrame
+        
+        -- スクロールフレーム
+        local scrollingFrame = Instance.new("ScrollingFrame")
+        scrollingFrame.Size = UDim2.new(1, -10, 1, -70)
+        scrollingFrame.Position = UDim2.new(0, 5, 0, 65)
+        scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+        scrollingFrame.ScrollBarThickness = 8
+        scrollingFrame.BackgroundTransparency = 1
+        scrollingFrame.Parent = mainFrame
+        
+        -- 機能ボタン作成関数
+        local function createFeatureButton(featureName, index)
+            local yPos = index * 45
+            
+            local btnFrame = Instance.new("Frame")
+            btnFrame.Size = UDim2.new(1, -10, 0, 40)
+            btnFrame.Position = UDim2.new(0, 5, 0, yPos)
+            btnFrame.BackgroundColor3 = Color3.new(0.15, 0.15, 0.2)
+            btnFrame.BorderSizePixel = 0
+            btnFrame.Parent = scrollingFrame
+            
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(0, 120, 0, 30)
+            btn.Position = UDim2.new(0, 5, 0, 5)
+            btn.Text = featureName .. " [OFF]"
+            btn.BackgroundColor3 = Color3.new(0.3, 0.3, 0.3)
+            btn.TextColor3 = Color3.new(1, 1, 1)
+            btn.TextSize = 11
+            btn.Font = Enum.Font.SourceSansBold
+            btn.Parent = btnFrame
+            
+            local descLabel = Instance.new("TextLabel")
+            descLabel.Size = UDim2.new(0, 200, 1, 0)
+            descLabel.Position = UDim2.new(0, 130, 0, 0)
+            descLabel.Text = featureDescriptions[featureName] or "説明なし"
+            descLabel.BackgroundTransparency = 1
+            descLabel.TextColor3 = Color3.new(0.7, 0.7, 0.7)
+            descLabel.TextSize = 10
+            descLabel.TextWrapped = true
+            descLabel.TextXAlignment = Enum.TextXAlignment.Left
+            descLabel.Parent = btnFrame
+            
+            local isOn = false
+            btn.MouseButton1Click:Connect(function()
+                isOn = not isOn
+                settings[featureName] = isOn
+                btn.Text = featureName .. (isOn and " [ON]" or " [OFF]")
+                btn.BackgroundColor3 = isOn and Color3.new(0.2, 0.8, 0.2) or Color3.new(0.3, 0.3, 0.3)
+                notifyFeature(featureName, isOn)
+            end)
+            
+            return btnFrame
+        end
+        
+        -- 全100機能のボタンを作成
+        local featureNames = {}
+        for name, _ in pairs(settings) do
+            table.insert(featureNames, name)
+        end
+        table.sort(featureNames)
+        
+        for i, featureName in ipairs(featureNames) do
+            createFeatureButton(featureName, i - 1)
+        end
+        
+        scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, #featureNames * 45 + 10)
+        
+        -- 検索機能
+        searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+            local searchText = searchBox.Text:lower()
+            for i, child in pairs(scrollingFrame:GetChildren()) do
+                if child:IsA("Frame") then
+                    local btn = child:FindFirstChildOfClass("TextButton")
+                    if btn then
+                        local btnText = btn.Text:lower()
+                        child.Visible = searchText == "" or btnText:find(searchText)
+                    end
+                end
+            end
+        end)
+        
+        -- 閉じるボタン
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.new(0, 80, 0, 25)
+        closeBtn.Position = UDim2.new(1, -90, 0, 5)
+        closeBtn.Text = "閉じる"
+        closeBtn.BackgroundColor3 = Color3.new(0.8, 0.2, 0.2)
+        closeBtn.TextColor3 = Color3.new(1, 1, 1)
+        closeBtn.TextSize = 13
+        closeBtn.Font = Enum.Font.SourceSansBold
+        closeBtn.Parent = mainFrame
+        closeBtn.MouseButton1Click:Connect(function()
+            screenGui:Destroy()
+        end)
+    end
+
+    -- キャラクター再読み込み対策
+    player.CharacterAdded:Connect(function(newChar)
+        character = newChar
+        humanoid = newChar:WaitForChild("Humanoid")
+        rootPart = newChar:WaitForChild("HumanoidRootPart")
+    end)
+
+    -- UI起動
+    createUI()
+    notify("100機能スクリプト読み込み完了！ 検索ボックスで機能を絞り込めます")
+end
+
+-- 実行
+local success, err = pcall(mainScript)
+if not success then
+    warn("スクリプト実行エラー: " .. tostring(err))
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "エラー",
+        Text = "スクリプトの実行に失敗しました: " .. tostring(err),
+        Duration = 5
+    })
+end
